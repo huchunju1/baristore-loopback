@@ -1,0 +1,9 @@
+#!/bin/sh /etc/rc.common
+START=99
+USE_PROCD=0
+start() { /usr/share/baristore-loopback/apply.sh; }
+stop() {
+	nft delete table ip sidestore 2>/dev/null
+	nft delete table ip sidestore_nat 2>/dev/null
+}
+restart() { stop; start; }

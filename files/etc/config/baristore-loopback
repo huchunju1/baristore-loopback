@@ -1,0 +1,16 @@
+config loopback 'main'
+	option enabled '1'
+	option loopback_ip '10.7.0.1'
+	option ts_iface 'tailscale0'
+	option lan_iface 'br-lan'
+	# LAN IP of this router, used as SNAT source; auto-detected if empty
+	option snat_ip ''
+
+# Official Tailscale app nodes: pure reflection (away-from-home path)
+config reflect 'official'
+	list ts_ip '100.x.x.x'
+
+# Loon nodes: TCP DNAT to device LAN IP (home path), one section per device
+config device 'iphone'
+	list ts_ip '100.x.x.x'
+	option lan_ip '192.168.1.100'
