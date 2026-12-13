@@ -1,0 +1,107 @@
+[
+  {
+    "stepTitle": "回环配置",
+    "items": [
+      {
+        "type": "tips",
+        "helpText": "前提：Tailscale 应用已安装，本机已加入 tailnet 并广播 10.7.0.1/32（需在 Tailscale 管理后台批准）。节点 IP 在 Tailscale 状态页或 tailscale status 里看（100.x 开头）。全部留空则尝试导入已有的 /etc/baristore-loopback.conf。"
+      },
+      {
+        "type": "text",
+        "field": "wizard_official_ips",
+        "label": "官方 Tailscale 节点 IP（出门反射，可多个）",
+        "initValue": "",
+        "rules": [
+          {
+            "pattern": "^$|^(\\d{1,3}\\.){3}\\d{1,3}([ ,]+(\\d{1,3}\\.){3}\\d{1,3})*$",
+            "message": "填 IPv4 地址，多个用空格或逗号分隔，可留空"
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "field": "wizard_iphone_loon_ips",
+        "label": "iPhone Loon 节点 IP（可多个）",
+        "initValue": "",
+        "rules": [
+          {
+            "pattern": "^$|^(\\d{1,3}\\.){3}\\d{1,3}([ ,]+(\\d{1,3}\\.){3}\\d{1,3})*$",
+            "message": "填 IPv4 地址，多个用空格或逗号分隔，可留空"
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "field": "wizard_iphone_lan_ip",
+        "label": "iPhone 局域网 IP",
+        "initValue": "",
+        "rules": [
+          {
+            "pattern": "^$|^(\\d{1,3}\\.){3}\\d{1,3}$",
+            "message": "填单个 IPv4 地址，可留空"
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "field": "wizard_ipad_loon_ips",
+        "label": "iPad Loon 节点 IP（可多个）",
+        "initValue": "",
+        "rules": [
+          {
+            "pattern": "^$|^(\\d{1,3}\\.){3}\\d{1,3}([ ,]+(\\d{1,3}\\.){3}\\d{1,3})*$",
+            "message": "填 IPv4 地址，多个用空格或逗号分隔，可留空"
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "field": "wizard_ipad_lan_ip",
+        "label": "iPad 局域网 IP",
+        "initValue": "",
+        "rules": [
+          {
+            "pattern": "^$|^(\\d{1,3}\\.){3}\\d{1,3}$",
+            "message": "填单个 IPv4 地址，可留空"
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "field": "wizard_loopback_ip",
+        "label": "回环 IP",
+        "initValue": "10.7.0.1",
+        "rules": [
+          {
+            "pattern": "^$|^(\\d{1,3}\\.){3}\\d{1,3}$",
+            "message": "填单个 IPv4 地址"
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "field": "wizard_lan_iface",
+        "label": "局域网网卡（留空自动）",
+        "initValue": "",
+        "rules": [
+          {
+            "pattern": "^$|^[A-Za-z0-9_.-]+$",
+            "message": "网卡名只能含字母数字和 _ . -"
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "field": "wizard_snat_ip",
+        "label": "SNAT 源 IP（留空自动取网卡地址）",
+        "initValue": "",
+        "rules": [
+          {
+            "pattern": "^$|^(\\d{1,3}\\.){3}\\d{1,3}$",
+            "message": "填单个 IPv4 地址，可留空"
+          }
+        ]
+      }
+    ]
+  }
+]

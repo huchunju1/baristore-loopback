@@ -1,0 +1,4 @@
+#!/bin/bash
+. "${TRIM_APPDEST}/wizard-config.sh"
+validate_wizard || exit 1
+exit 0

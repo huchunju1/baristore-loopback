@@ -1,0 +1,7 @@
+#!/bin/bash
+# Config in TRIM_PKGETC survives upgrades; only generate if missing.
+if [ ! -f "${TRIM_PKGETC}/baristore-loopback.conf" ]; then
+    . "${TRIM_APPDEST}/wizard-config.sh"
+    write_config import || exit 1
+fi
+exit 0

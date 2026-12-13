@@ -1,0 +1,9 @@
+#!/bin/bash
+# After package files are applied: generate config from wizard values
+# (or adopt an existing manual-install config when wizard is empty).
+. "${TRIM_APPDEST}/wizard-config.sh"
+write_config import || exit 1
+if systemctl is-enabled baristore-loopback.timer >/dev/null 2>&1; then
+    echo "warning: manual systemd baristore-loopback.timer is still enabled; disable it to avoid two managers" >> "${TRIM_PKGVAR}/info.log"
+fi
+exit 0

@@ -1,0 +1,124 @@
+#!/bin/sh
+# baristore-loopback (NAS / Debian native version)
+# LocalDevVPN loopback reflection for BariStore / SideStore renewal
+# over Tailscale + Loon, without LocalDevVPN. Same rules as the
+# OpenWrt package, ported to a plain Linux host (fnOS NAS):
+#   UDP echo: swap IPs and ports (IP ID as scratch) so the echo
+#             matches the Loon NAT session
+#   Official Tailscale node TCP/ICMP: pure IP-swap reflection
+#   Loon node TCP via tailscale0: DNAT to device LAN IP + SNAT
+#   LAN-side traffic to the loopback IP: pure IP-swap reflection
+# Config: /etc/baristore-loopback.conf
+# Usage: baristore-loopback {apply [--force]|remove|check|status}
+set -eu
+
+if [ -n "${BARISTORE_LOOPBACK_CONF:-}" ]; then
+    CONF="$BARISTORE_LOOPBACK_CONF"
+elif [ -n "${TRIM_PKGETC:-}" ]; then
+    CONF="$TRIM_PKGETC/baristore-loopback.conf"
+else
+    CONF="/etc/baristore-loopback.conf"
+fi
+NFT="${NFT:-/usr/sbin/nft}"
+[ -x "$NFT" ] || NFT="$(command -v nft)"
+
+# defaults, overridden by config
+LOOPBACK_IP="10.7.0.1"
+TS_IFACE="tailscale0"
+LAN_IFACE=""
+SNAT_IP=""
+REFLECT_IPS=""
+DNAT_RULES=""
+# shellcheck disable=SC1090
+[ -f "$CONF" ] && . "$CONF"
+
+if [ -z "$LAN_IFACE" ]; then
+    LAN_IFACE="$(ip -4 route show default 2>/dev/null | awk '{print $5; exit}')"
+fi
+if [ -z "$SNAT_IP" ] && [ -n "$LAN_IFACE" ]; then
+    SNAT_IP="$(ip -4 addr show "$LAN_IFACE" 2>/dev/null | awk '/inet /{sub(/\/.*/,"",$2); print $2; exit}')"
+fi
+
+build_ruleset() {
+    reflect_rules=""
+    for ip in $REFLECT_IPS; do
+        reflect_rules="$reflect_rules
+    ip saddr $ip ip daddr $LOOPBACK_IP meta l4proto { tcp, icmp } counter ip daddr set ip saddr ip saddr set $LOOPBACK_IP meta mark set 0 notrack"
+    done
+
+    dnat_rules=""
+    for entry in $DNAT_RULES; do
+        srcs="${entry%%>*}"
+        dst="${entry##*>}"
+        case "$srcs" in
+            *,*) src_expr="{ $(echo "$srcs" | sed 's/,/, /g') }" ;;
+            *)   src_expr="$srcs" ;;
+        esac
+        dnat_rules="$dnat_rules
+    iifname \"$TS_IFACE\" ip saddr $src_expr ip daddr $LOOPBACK_IP meta l4proto tcp counter dnat to $dst"
+    done
+
+    cat <<NFT
+table ip sidestore {
+  chain RAW_PREROUTING {
+    type filter hook prerouting priority raw; policy accept;
+    ip daddr $LOOPBACK_IP meta l4proto udp counter @nh,32,16 set @nh,160,16 @nh,160,16 set @nh,176,16 @nh,176,16 set @nh,32,16 ip daddr set ip saddr ip saddr set $LOOPBACK_IP meta mark set 0 notrack$reflect_rules
+    ip daddr $LOOPBACK_IP iifname != "$TS_IFACE" counter ip daddr set ip saddr ip saddr set $LOOPBACK_IP meta mark set 0 notrack
+  }
+}
+table ip sidestore_nat {
+  chain PREROUTING {
+    type nat hook prerouting priority dstnat; policy accept;$dnat_rules
+  }
+  chain POSTROUTING {
+    type nat hook postrouting priority srcnat; policy accept;
+    oifname "$LAN_IFACE" ct status dnat counter snat to $SNAT_IP
+  }
+}
+NFT
+}
+
+tables_present() {
+    "$NFT" list table ip sidestore >/dev/null 2>&1 &&
+    "$NFT" list table ip sidestore_nat >/dev/null 2>&1
+}
+
+cmd="${1:-status}"
+case "$cmd" in
+    check)
+        build_ruleset | "$NFT" -c -f -
+        echo "ruleset OK (lan=$LAN_IFACE snat=$SNAT_IP ts=$TS_IFACE lb=$LOOPBACK_IP)"
+        ;;
+    apply)
+        if tables_present && [ "${2:-}" != "--force" ]; then
+            echo "already applied, skipping (use --force to reload)"
+            exit 0
+        fi
+        tmp="$(mktemp)"
+        trap 'rm -f "$tmp"' EXIT
+        build_ruleset > "$tmp"
+        "$NFT" -c -f "$tmp"
+        "$NFT" delete table ip sidestore 2>/dev/null || true
+        "$NFT" delete table ip sidestore_nat 2>/dev/null || true
+        "$NFT" -f "$tmp"
+        echo "applied (lan=$LAN_IFACE snat=$SNAT_IP ts=$TS_IFACE lb=$LOOPBACK_IP)"
+        ;;
+    remove)
+        "$NFT" delete table ip sidestore 2>/dev/null || true
+        "$NFT" delete table ip sidestore_nat 2>/dev/null || true
+        echo "removed"
+        ;;
+    status)
+        if tables_present; then
+            "$NFT" list table ip sidestore
+            "$NFT" list table ip sidestore_nat
+        else
+            echo "not applied"
+            exit 1
+        fi
+        ;;
+    *)
+        echo "usage: $0 {apply [--force]|remove|check|status}" >&2
+        exit 1
+        ;;
+esac

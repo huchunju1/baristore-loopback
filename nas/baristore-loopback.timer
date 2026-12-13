@@ -1,0 +1,11 @@
+[Unit]
+Description=Re-apply baristore-loopback nft tables if flushed
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=300s
+AccuracySec=10s
+Unit=baristore-loopback.service
+
+[Install]
+WantedBy=timers.target

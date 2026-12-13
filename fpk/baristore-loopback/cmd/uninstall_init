@@ -1,0 +1,11 @@
+#!/bin/bash
+# Stop watchdog and remove nft tables before files are removed.
+PID_FILE="${TRIM_PKGVAR}/app.pid"
+if [ -f "$PID_FILE" ]; then
+    _pid="$(head -n 1 "$PID_FILE" | tr -d '[:space:]')"
+    [ -n "$_pid" ] && kill -TERM "$_pid" 2>/dev/null
+    rm -f "$PID_FILE"
+fi
+export BARISTORE_LOOPBACK_CONF="${TRIM_PKGETC}/baristore-loopback.conf"
+[ -x "${TRIM_APPDEST}/baristore-loopback" ] && "${TRIM_APPDEST}/baristore-loopback" remove >/dev/null 2>&1
+exit 0

@@ -1,0 +1,85 @@
+#!/bin/bash
+# baristore-loopback fpk lifecycle: start applies nft rules and launches
+# the self-heal watchdog; stop kills it and removes the tables.
+LOG_FILE="${TRIM_PKGVAR}/info.log"
+PID_FILE="${TRIM_PKGVAR}/app.pid"
+CORE="${TRIM_APPDEST}/baristore-loopback"
+export BARISTORE_LOOPBACK_CONF="${TRIM_PKGETC}/baristore-loopback.conf"
+
+mkdir -p "${TRIM_PKGVAR}" "${TRIM_PKGETC}"
+
+log_msg() {
+    echo "$(date '+%Y-%m-%d %H:%M:%S') - $1" >> "$LOG_FILE"
+}
+
+check_process() {
+    kill -0 "$1" 2>/dev/null
+}
+
+watchdog_pid() {
+    [ -f "$PID_FILE" ] || return 1
+    _pid="$(head -n 1 "$PID_FILE" | tr -d '[:space:]')"
+    [ -n "$_pid" ] && check_process "$_pid" || return 1
+    echo "$_pid"
+}
+
+status_app() {
+    watchdog_pid >/dev/null || return 1
+    "$CORE" status >/dev/null 2>&1
+}
+
+start_app() {
+    if status_app; then
+        return 0
+    fi
+    if [ ! -f "$BARISTORE_LOOPBACK_CONF" ]; then
+        echo "配置文件不存在，请先在应用设置里填写节点与设备 IP。" > "${TRIM_TEMP_LOGFILE:-/dev/null}"
+        log_msg "start failed: config missing"
+        return 1
+    fi
+    if ! "$CORE" check >> "$LOG_FILE" 2>&1; then
+        echo "nftables 规则校验失败，详情见应用日志。" > "${TRIM_TEMP_LOGFILE:-/dev/null}"
+        log_msg "start failed: ruleset check"
+        return 1
+    fi
+    if ! "$CORE" apply >> "$LOG_FILE" 2>&1; then
+        echo "nftables 规则加载失败（需要 root 与 nft 命令），详情见应用日志。" > "${TRIM_TEMP_LOGFILE:-/dev/null}"
+        log_msg "start failed: apply"
+        return 1
+    fi
+    if ! watchdog_pid >/dev/null; then
+        TRIM_APPDEST="$TRIM_APPDEST" TRIM_PKGETC="$TRIM_PKGETC" \
+            nohup "${TRIM_APPDEST}/watchdog.sh" >> "$LOG_FILE" 2>&1 &
+        echo "$!" > "$PID_FILE"
+    fi
+    log_msg "started (watchdog pid $(cat "$PID_FILE"))"
+    return 0
+}
+
+stop_app() {
+    log_msg "stopping"
+    if _pid="$(watchdog_pid)"; then
+        kill -TERM "$_pid" 2>/dev/null || true
+        _count=0
+        while check_process "$_pid" && [ "$_count" -lt 10 ]; do
+            sleep 1
+            _count=$((_count + 1))
+        done
+        check_process "$_pid" && kill -KILL "$_pid" 2>/dev/null
+    fi
+    rm -f "$PID_FILE"
+    "$CORE" remove >> "$LOG_FILE" 2>&1 || true
+    return 0
+}
+
+case "$1" in
+    start) start_app ;;
+    stop) stop_app ;;
+    status)
+        if status_app; then exit 0; else exit 3; fi
+        ;;
+    *)
+        echo "Unknown command: $1" > "${TRIM_TEMP_LOGFILE:-/dev/null}"
+        exit 1
+        ;;
+esac

@@ -1,0 +1,12 @@
+# /etc/baristore-loopback.conf - NAS native version
+LOOPBACK_IP="10.7.0.1"
+TS_IFACE="tailscale0"
+# LAN interface toward the phone/iPad; empty = default-route interface
+LAN_IFACE=""
+# SNAT source on the LAN; empty = LAN_IFACE address
+SNAT_IP=""
+# Official Tailscale app nodes: pure reflection (away-from-home path)
+REFLECT_IPS="100.x.x.x"
+# Loon nodes: TCP DNAT to device LAN IP (home path).
+# Format: src[,src...]>lan_ip, space-separated, one entry per device.
+DNAT_RULES="100.x.x.x>192.168.1.100"

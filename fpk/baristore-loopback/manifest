@@ -1,0 +1,15 @@
+appname               = baristore-loopback
+version               = 1.1.0
+display_name          = BariStore 回环
+desc                  = BariStore/SideStore 免 LocalDevVPN 续签回环：经 Tailscale 广播 10.7.0.1/32，nftables 反射 UDP 回声、官方节点纯反射、Loon 节点 DNAT 到设备局域网 IP。需 root 运行（改 nftables 规则），无桌面入口，在应用设置里填节点与设备 IP。
+platform              = all
+source                = thirdparty
+maintainer            = huchunju1
+maintainer_url        = https://github.com/huchunju1/baristore-loopback
+distributor           = huchunju1
+distributor_url       = https://github.com/huchunju1/baristore-loopback
+ctl_stop              = true
+checkport             = false
+install_dep_apps      = tailscale
+os_min_version        = 1.1.3100
+changelog             = 1.1.0 首个 fpk 版：与 NAS 原生版相同规则，应用中心启停，安装/设置向导填节点 IP，5 分钟自愈守护。

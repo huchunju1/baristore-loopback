@@ -1,0 +1,6 @@
+#!/bin/bash
+# App files are gone; make sure the nft tables are too.
+NFT="$(command -v nft || echo /usr/sbin/nft)"
+"$NFT" delete table ip sidestore 2>/dev/null
+"$NFT" delete table ip sidestore_nat 2>/dev/null
+exit 0
