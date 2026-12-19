@@ -4,7 +4,7 @@
     "items": [
       {
         "type": "tips",
-        "helpText": "前提：Tailscale 应用已安装，本机已加入 tailnet 并广播 10.7.0.1/32（需在 Tailscale 管理后台批准）。节点 IP 在 Tailscale 状态页或 tailscale status 里看（100.x 开头）。全部留空则尝试导入已有的 /etc/baristore-loopback.conf。"
+        "helpText": "前提：Tailscale 应用已安装，本机已加入 tailnet 并广播 10.7.0.1/32（需在 Tailscale 管理后台批准）。注意区分：官方节点 IP 是官方 Tailscale App 里那台设备的 100.x 地址；Loon Tailscale 节点 IP 是 Loon 里 Tailscale 节点在 tailnet 的 100.x 地址（不是代理节点 IP），在 NAS 上 tailscale status 里看手机 Loon 节点那行。全部留空则尝试导入已有的 /etc/baristore-loopback.conf。"
       },
       {
         "type": "text",
@@ -21,7 +21,7 @@
       {
         "type": "text",
         "field": "wizard_iphone_loon_ips",
-        "label": "iPhone Loon 节点 IP（可多个）",
+        "label": "iPhone 的 Loon Tailscale 节点 IP（100.x，可多个）",
         "initValue": "",
         "rules": [
           {
@@ -45,7 +45,7 @@
       {
         "type": "text",
         "field": "wizard_ipad_loon_ips",
-        "label": "iPad Loon 节点 IP（可多个）",
+        "label": "iPad 的 Loon Tailscale 节点 IP（100.x，可多个）",
         "initValue": "",
         "rules": [
           {

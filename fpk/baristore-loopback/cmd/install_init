@@ -38,14 +38,14 @@ normalize_list() {
 
 validate_wizard() {
     valid_ip_list "${wizard_official_ips:-}" || { fail "官方节点 IP 格式不对：${wizard_official_ips:-}"; return 1; }
-    valid_ip_list "${wizard_iphone_loon_ips:-}" || { fail "iPhone Loon 节点 IP 格式不对"; return 1; }
-    valid_ip_list "${wizard_ipad_loon_ips:-}" || { fail "iPad Loon 节点 IP 格式不对"; return 1; }
+    valid_ip_list "${wizard_iphone_loon_ips:-}" || { fail "iPhone 的 Loon Tailscale 节点 IP 格式不对"; return 1; }
+    valid_ip_list "${wizard_ipad_loon_ips:-}" || { fail "iPad 的 Loon Tailscale 节点 IP 格式不对"; return 1; }
     for _pair in "wizard_iphone_loon_ips wizard_iphone_lan_ip iPhone" "wizard_ipad_loon_ips wizard_ipad_lan_ip iPad"; do
         # shellcheck disable=SC2086
         set -- $_pair
         eval "_loon=\${$1:-}"; eval "_lan=\${$2:-}"
         if [ -n "$_loon" ] && [ -z "$_lan" ]; then
-            fail "$3 填了 Loon 节点 IP，还必须填 $3 局域网 IP"; return 1
+            fail "$3 填了 Loon Tailscale 节点 IP，还必须填 $3 局域网 IP"; return 1
         fi
         if [ -n "$_lan" ] && ! valid_ipv4 "$_lan"; then
             fail "$3 局域网 IP 格式不对：$_lan"; return 1

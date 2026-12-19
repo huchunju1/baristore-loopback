@@ -53,12 +53,13 @@ Install:
 
 ```sh
 install -m 755 nas/baristore-loopback /usr/local/sbin/baristore-loopback
-install -m 644 nas/baristore-loopback.conf.example /etc/baristore-loopback.conf
+install -m 600 nas/baristore-loopback.conf.example /etc/baristore-loopback.conf
 # edit /etc/baristore-loopback.conf: REFLECT_IPS (official app nodes),
 # DNAT_RULES (Loon node IPs > device LAN IP); LAN_IFACE/SNAT_IP auto-detect
 install -m 644 nas/baristore-loopback.service nas/baristore-loopback.timer /etc/systemd/system/
 systemctl daemon-reload
 systemctl enable --now baristore-loopback.service baristore-loopback.timer
+tailscale set --advertise-routes=<lan-subnet>,10.7.0.1/32
 ```
 
 The timer re-applies the tables every 5 minutes if something flushes them.
@@ -68,31 +69,11 @@ DNAT) actually carried traffic — handy when migrating from the router
 version: install on the NAS first, approve its `10.7.0.1/32` route, verify
 a real BariStore refresh hits the NAS counters, then withdraw the router's
 advertisement. Rollback is withdrawing the NAS route and stopping the
-service; the router keeps working untouched meanwhile.
+service; the router keeps working untouched meanwhile. Keeping the OpenWrt box
+advertising the same /32 instead gives Tailscale HA failover between the two.
 
 Note: a NAS vendor OS update may wipe custom systemd units; keep the `nas/`
 files backed up for a one-command reinstall.
-
-## NAS / Debian native version
-
-`nas/` contains a port for a plain Linux host (tested on fnOS/Debian 12):
-same nftables rules, plain config file instead of UCI, systemd service
-plus a 5-minute self-heal timer instead of init.d.
-
-```sh
-install -m 755 nas/baristore-loopback /usr/local/sbin/
-install -m 600 nas/baristore-loopback.conf.example /etc/baristore-loopback.conf
-# edit /etc/baristore-loopback.conf with your node/device IPs
-install -m 644 nas/baristore-loopback.service nas/baristore-loopback.timer /etc/systemd/system/
-systemctl daemon-reload
-systemctl enable --now baristore-loopback.service baristore-loopback.timer
-tailscale set --advertise-routes=<lan-subnet>,10.7.0.1/32
-```
-
-Then approve the routes in the Tailscale admin console. Rules carry
-counters, so `baristore-loopback status` shows whether refresh traffic
-actually flows through this host. Keeping the OpenWrt box advertising
-the same /32 gives Tailscale HA failover between the two.
 
 ## fnOS fpk package
 
