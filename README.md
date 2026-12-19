@@ -2,6 +2,8 @@
 
 OpenWrt package: LocalDevVPN loopback reflection for BariStore / SideStore renewal over Tailscale + Loon, without LocalDevVPN.
 
+Loon plugin (include-tun + rule, pick your Tailscale node as the plugin policy): `loon/baristore-loopback.lpx`
+
 **中文详细教程（飞牛 NAS fpk 版，从广播路由、查 IP、装应用、配 Loon 到按计数器排查）：[docs/TUTORIAL.md](docs/TUTORIAL.md)**
 
 ## How it works

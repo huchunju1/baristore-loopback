@@ -73,13 +73,21 @@ TCP 在家时转发到手机的局域网 IP（配对服务拒绝回环来源，�
 
 ## 第四步：配置 Loon（手机端）
 
-三样缺一不可，改完重启 Loon 的 VPN：
+先确认 Tailscale 节点参数：节点里打开 `accept-routes=true`（接受子网路由）
+和 `allow-inbound=true`（允许入站连接）。这步插件替代不了。
 
-1. **Tailscale 节点参数**：节点里打开 `accept-routes=true`（接受子网路由）
-   和 `allow-inbound=true`（允许入站连接）。
-2. **include-tun**：配置 `[General]` 里加 `include-tun = 10.7.0.1/32`。
+然后装插件（Loon 3.5.3 (1007)+，include-tun 和规则都打包好了）：
+
+插件地址：`https://raw.githubusercontent.com/huchunju1/baristore-loopback/main/loon/baristore-loopback.lpx`
+
+Loon → 配置 → 插件 → 添加插件，粘贴上面的地址；**安装时策略选你的 Tailscale 节点**
+（插件规则写的是 `PROXY`，由你选策略，选错成代理节点组就不会通）。装完重启 Loon 的 VPN。
+
+Loon 版本低于 3.5.3 (1007) 的，手动配两样，效果相同：
+
+1. **include-tun**：配置 `[General]` 里加 `include-tun = 10.7.0.1/32`。
    不加的话 10.7.0.1 会被默认的 bypass-tun 排除在隧道外，探测包根本进不了 Loon。
-3. **分流规则**：加一条 `IP-CIDR,10.7.0.1/32,Tailscale`（策略选你的 Tailscale 节点），
+2. **分流规则**：加一条 `IP-CIDR,10.7.0.1/32,Tailscale`（策略选你的 Tailscale 节点），
    放在局域网直连（LAN / DIRECT）规则**前面**，否则会被直连规则抢先。
 
 ## 第五步：验证（在家）
@@ -108,7 +116,7 @@ TCP 在家时转发到手机的局域网 IP（配对服务拒绝回环来源，�
 
 | 现象 | 计数器 | 原因和修法 |
 | --- | --- | --- |
-| 刷新卡配对/提示 LocalDevVPN 未连 | UDP 0 | 流量没到 NAS：路由没广播或没批准（第一步）、Loon 缺 include-tun 或规则顺序不对（第四步）、节点没开 accept-routes |
+| 刷新卡配对/提示 LocalDevVPN 未连 | UDP 0 | 流量没到 NAS：路由没广播或没批准（第一步）、插件没装/策略没选 Tailscale 节点，或手动配的 include-tun/规则顺序不对（第四步）、节点没开 accept-routes |
 | 同上 | UDP 涨、DNAT 0 | TCP 源 IP 不在名单：向导里 Loon Tailscale 节点 IP 填错了（填成代理节点/官方节点/别的设备），或节点 IP 变了没同步 |
 | 同上 | DNAT 涨 | 转发出去了但手机没接：局域网 IP 填错或没固定绑定、手机不在家里 Wi-Fi、目标 IP 被别的设备占了 |
 | 出门官方路径卡 | 反射规则 0 | 官方节点 IP 没填/填错，或手机没接受子网路由（ping 10.7.0.1 诊断，见上） |

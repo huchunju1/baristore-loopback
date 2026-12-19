@@ -1,0 +1,13 @@
+#!name = BariStore 回环（NAS）
+#!desc = 配合 baristore-loopback NAS 应用：把 10.7.0.1 引入 TUN 并走 Tailscale 节点。安装时策略请选择你的 Tailscale 节点（不是代理节点组）。节点需开 accept-routes 与 allow-inbound。教程 https://github.com/huchunju1/baristore-loopback/blob/main/docs/TUTORIAL.md
+#!author = huchunju1
+#!homepage = https://github.com/huchunju1/baristore-loopback
+#!loon_version = 3.5.3(1007)
+#!tag = 工具,回环
+#!type = normal
+
+[General]
+include-tun = 10.7.0.1/32
+
+[Rule]
+IP-CIDR,10.7.0.1/32,PROXY
