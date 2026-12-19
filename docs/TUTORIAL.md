@@ -76,7 +76,7 @@ TCP 在家时转发到手机的局域网 IP（配对服务拒绝回环来源，�
 先确认 Tailscale 节点参数：节点里打开 `accept-routes=true`（接受子网路由）
 和 `allow-inbound=true`（允许入站连接）。这步插件替代不了。
 
-然后装插件（Loon 3.5.3 (1007)+，include-tun 和规则都打包好了）：
+然后装插件（Loon 3.5.3 (1007)+，`ipv6-vif = off`、include-tun 和规则都打包好了）：
 
 插件地址：`https://raw.githubusercontent.com/huchunju1/baristore-loopback/main/loon/baristore-loopback.lpx`
 
