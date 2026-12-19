@@ -2,6 +2,8 @@
 
 OpenWrt package: LocalDevVPN loopback reflection for BariStore / SideStore renewal over Tailscale + Loon, without LocalDevVPN.
 
+**中文详细教程（飞牛 NAS fpk 版，从广播路由、查 IP、装应用、配 Loon 到按计数器排查）：[docs/TUTORIAL.md](docs/TUTORIAL.md)**
+
 ## How it works
 
 BariStore probes `10.7.0.1` (the LocalDevVPN address) with a UDP echo, then connects to the device pairing service over TCP. This package installs nftables rules on the router that reflect that traffic back to the phone:
