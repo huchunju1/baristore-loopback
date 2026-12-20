@@ -1,7 +1,7 @@
 appname               = baristore-loopback
-version               = 1.1.1
+version               = 1.2.0
 display_name          = BariStore 回环
-desc                  = BariStore/SideStore 免 LocalDevVPN 续签回环：经 Tailscale 广播 10.7.0.1/32，nftables 反射 UDP 回声、官方节点纯反射、Loon Tailscale 节点 DNAT 到设备局域网 IP。需 root 运行（改 nftables 规则），无桌面入口，在应用设置里填节点与设备 IP。
+desc                  = BariStore/SideStore 免 LocalDevVPN 续签回环：经 Tailscale 广播 10.7.0.1/32，nftables 反射 UDP 回声、官方节点纯反射、Loon Tailscale 节点 DNAT 回节点自身并 SNAT 成 NAS 的 Tailscale IP（配合 Loon peer-passthrough-ports，在家出门都能刷，不再需要局域网 IP）。需 root 运行（改 nftables 规则），无桌面入口，在应用设置里填节点 IP。
 platform              = all
 source                = thirdparty
 maintainer            = huchunju1
@@ -12,4 +12,4 @@ ctl_stop              = true
 checkport             = false
 install_dep_apps      = tailscale
 os_min_version        = 1.1.3100
-changelog             = 1.1.1 向导文案修正：「Loon 节点 IP」改名为「Loon Tailscale 节点 IP」并注明是 tailnet 的 100.x 地址、不是代理节点 IP，避免误填。1.1.0 首个 fpk 版。
+changelog             = 1.2.0 回环方式升级：Loon 节点改为 DNAT 回节点自身 + SNAT 成 NAS 的 Tailscale IP，配合 Loon 3.5.5 的 peer-passthrough-ports="49152-65535"，出门任意 Wi-Fi 也能刷新，向导不再填局域网 IP。旧局域网 DNAT 配置仍兼容。

@@ -4,7 +4,7 @@
     "items": [
       {
         "type": "tips",
-        "helpText": "前提：Tailscale 应用已安装，本机已加入 tailnet 并广播 10.7.0.1/32（需在 Tailscale 管理后台批准）。注意区分：官方节点 IP 是官方 Tailscale App 里那台设备的 100.x 地址；Loon Tailscale 节点 IP 是 Loon 里 Tailscale 节点在 tailnet 的 100.x 地址（不是代理节点 IP），在 NAS 上 tailscale status 里看手机 Loon 节点那行。全部留空则尝试导入已有的 /etc/baristore-loopback.conf。"
+        "helpText": "前提：Tailscale 应用已安装，本机已加入 tailnet 并广播 10.7.0.1/32（需在 Tailscale 管理后台批准）。手机 Loon 的 Tailscale 节点需开 allow-inbound 并设置 peer-passthrough-ports=\"49152-65535\"（Loon 3.5.5+），装回环插件后在家和出门都能刷新，不再需要填局域网 IP。注意区分：官方节点 IP 是官方 Tailscale App 里那台设备的 100.x 地址；Loon Tailscale 节点 IP 是 Loon 里 Tailscale 节点在 tailnet 的 100.x 地址（不是代理节点 IP），在 NAS 上 tailscale status 里看手机 Loon 节点那行。全部留空则尝试导入已有的 /etc/baristore-loopback.conf。"
       },
       {
         "type": "text",
@@ -32,18 +32,6 @@
       },
       {
         "type": "text",
-        "field": "wizard_iphone_lan_ip",
-        "label": "iPhone 局域网 IP",
-        "initValue": "",
-        "rules": [
-          {
-            "pattern": "^$|^(\\d{1,3}\\.){3}\\d{1,3}$",
-            "message": "填单个 IPv4 地址，可留空"
-          }
-        ]
-      },
-      {
-        "type": "text",
         "field": "wizard_ipad_loon_ips",
         "label": "iPad 的 Loon Tailscale 节点 IP（100.x，可多个）",
         "initValue": "",
@@ -56,18 +44,6 @@
       },
       {
         "type": "text",
-        "field": "wizard_ipad_lan_ip",
-        "label": "iPad 局域网 IP",
-        "initValue": "",
-        "rules": [
-          {
-            "pattern": "^$|^(\\d{1,3}\\.){3}\\d{1,3}$",
-            "message": "填单个 IPv4 地址，可留空"
-          }
-        ]
-      },
-      {
-        "type": "text",
         "field": "wizard_loopback_ip",
         "label": "回环 IP",
         "initValue": "10.7.0.1",
@@ -75,30 +51,6 @@
           {
             "pattern": "^$|^(\\d{1,3}\\.){3}\\d{1,3}$",
             "message": "填单个 IPv4 地址"
-          }
-        ]
-      },
-      {
-        "type": "text",
-        "field": "wizard_lan_iface",
-        "label": "局域网网卡（留空自动）",
-        "initValue": "",
-        "rules": [
-          {
-            "pattern": "^$|^[A-Za-z0-9_.-]+$",
-            "message": "网卡名只能含字母数字和 _ . -"
-          }
-        ]
-      },
-      {
-        "type": "text",
-        "field": "wizard_snat_ip",
-        "label": "SNAT 源 IP（留空自动取网卡地址）",
-        "initValue": "",
-        "rules": [
-          {
-            "pattern": "^$|^(\\d{1,3}\\.){3}\\d{1,3}$",
-            "message": "填单个 IPv4 地址，可留空"
           }
         ]
       }
