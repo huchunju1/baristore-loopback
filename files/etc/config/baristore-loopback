@@ -10,7 +10,9 @@ config loopback 'main'
 config reflect 'official'
 	list ts_ip '100.x.x.x'
 
-# Loon nodes: TCP DNAT to device LAN IP (home path), one section per device
+# Loon nodes: TCP DNAT back to the node itself (home + away, needs
+# peer-passthrough-ports on the Loon node), one section per device.
+# Optional legacy: set lan_ip for old DNAT-to-LAN-IP (home only).
 config device 'iphone'
 	list ts_ip '100.x.x.x'
-	option lan_ip '192.168.1.100'
+	# option lan_ip '192.168.1.100'

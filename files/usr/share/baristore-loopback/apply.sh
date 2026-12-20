@@ -2,7 +2,9 @@
 # BariStore/SideStore LocalDevVPN loopback reflection
 # UDP: swap IPs and ports (IP ID as scratch) so echo matches Loon NAT session
 # Official TS node TCP/ICMP: pure IP swap reflection
-# Loon node TCP via tailscale: DNAT to device LAN IP + SNAT
+# Loon node TCP via tailscale: DNAT back to the node itself + SNAT to
+# this router's Tailscale IP (Loon peer-passthrough-ports, works away).
+# Legacy: set lan_ip in a device section for old DNAT-to-LAN-IP behavior.
 # LAN gateway TCP: pure IP swap reflection
 . /lib/functions.sh
 config_load baristore-loopback
@@ -13,6 +15,7 @@ config_get tsif main ts_iface tailscale0
 config_get lanif main lan_iface br-lan
 config_get snat main snat_ip ""
 [ -z "$snat" ] && snat=$(ip -4 addr show "$lanif" 2>/dev/null | awk '/inet /{sub(/\/.*/,"",$2); print $2; exit}')
+ts_snat=$(ip -4 addr show "$tsif" 2>/dev/null | awk '/inet /{sub(/\/.*/,"",$2); print $2; exit}')
 
 reflect_ips=""
 collect_reflect() { config_list_foreach "$1" ts_ip add_reflect; }
@@ -23,12 +26,18 @@ dnat_rules=""
 handle_device() {
 	local lan_ip ips=""
 	config_get lan_ip "$1" lan_ip
-	[ -n "$lan_ip" ] || return
 	config_list_foreach "$1" ts_ip collect_ip
 	[ -n "$ips" ] || return
-	local set=$(echo "$ips" | sed 's/^ //; s/ /, /g')
-	dnat_rules="$dnat_rules
-    iifname \"$tsif\" ip saddr { $set } ip daddr $lb meta l4proto tcp dnat to $lan_ip"
+	if [ -n "$lan_ip" ]; then
+		local set=$(echo "$ips" | sed 's/^ //; s/ /, /g')
+		dnat_rules="$dnat_rules
+    iifname \"$tsif\" ip saddr { $set } ip daddr $lb meta l4proto tcp counter dnat to $lan_ip"
+	else
+		for ip in $ips; do
+			dnat_rules="$dnat_rules
+    iifname \"$tsif\" ip saddr $ip ip daddr $lb meta l4proto tcp counter dnat to $ip"
+		done
+	fi
 }
 collect_ip() { ips="$ips $1"; }
 config_foreach handle_device device
@@ -55,7 +64,8 @@ table ip sidestore_nat {
   }
   chain POSTROUTING {
     type nat hook postrouting priority srcnat; policy accept;
-    oifname "$lanif" ct status dnat snat to $snat
+    oifname "$lanif" ct status dnat counter snat to $snat
+    oifname "$tsif" ct status dnat counter snat to $ts_snat
   }
 }
 NFT

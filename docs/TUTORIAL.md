@@ -84,7 +84,7 @@ Tailscale = tailscale,allow-inbound=true,accept-routes=true,peer-passthrough-por
 - `accept-routes=true`：接受子网路由（10.7.0.1/32）
 - `peer-passthrough-ports="49152-65535"`：配对服务的高位端口透传给系统协议栈（Loon 3.5.5+）
 
-改完重启 Loon 的 VPN 使入站设置生效。
+改完逐项复查三参数都在（在 UI 里编辑节点可能把 accept-routes 带掉），再重启 Loon 的 VPN 使入站设置生效。
 
 然后装插件（`ipv6-vif = off`、include-tun、tailscale.com 直连和回环规则都打包好了）：
 
@@ -92,6 +92,7 @@ Tailscale = tailscale,allow-inbound=true,accept-routes=true,peer-passthrough-por
 
 Loon → 配置 → 插件 → 添加插件，粘贴上面的地址；**安装时策略选你的 Tailscale 节点**
 （插件规则写的是 `PROXY`，由你选策略，选错成代理节点组就不会通）。装完重启 Loon 的 VPN。
+插件不会自动更新：从旧版升上来的，手动更新一次插件，确保有 tailscale.com 直连规则。
 
 ⚠️ 注意 Loon 的规则优先级是**本地规则 > 插件规则 > 订阅规则**：本地若残留
 `IP-CIDR,10.7.0.1/32,DIRECT`（早期模拟 LocalDevVPN 本地隧道的写法）或
@@ -156,4 +157,4 @@ NAS 恢复后切回。两边名单要保持一致。
 
 **升级 fpk 会丢配置吗？**
 不会，配置存在应用自己的配置目录，升级保留；卸载会自动删 nft 规则表。
-从 1.1.x 升到 1.2.0 后建议在应用设置里按新向导重填一次（不再填局域网 IP）。
+从 1.1.x 升到 1.2.0：命令行 install-fpk 不做原地升级、uninstall 也被 fnOS 拦，必须在 Web 界面应用中心卸载旧版后手动安装 1.2.0，向导按新版重填（不再填局域网 IP）；同一设备多个节点 IP 用空格或逗号分隔。
