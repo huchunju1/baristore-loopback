@@ -7,3 +7,7 @@ stop() {
 	nft delete table ip sidestore_nat 2>/dev/null
 }
 restart() { stop; start; }
+reload() { start; }
+service_triggers() {
+	procd_add_reload_trigger "baristore-loopback"
+}

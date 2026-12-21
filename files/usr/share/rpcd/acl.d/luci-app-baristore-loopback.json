@@ -1,0 +1,11 @@
+{
+	"luci-app-baristore-loopback": {
+		"description": "Grant access to baristore-loopback configuration",
+		"read": {
+			"uci": [ "baristore-loopback" ]
+		},
+		"write": {
+			"uci": [ "baristore-loopback" ]
+		}
+	}
+}

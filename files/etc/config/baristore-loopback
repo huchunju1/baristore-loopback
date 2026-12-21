@@ -16,3 +16,6 @@ config reflect 'official'
 config device 'iphone'
 	list ts_ip '100.x.x.x'
 	# option lan_ip '192.168.1.100'
+
+config device 'ipad'
+	# list ts_ip '100.x.x.x'
